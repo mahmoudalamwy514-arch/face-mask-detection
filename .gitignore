@@ -1,0 +1,15 @@
+# datasets
+dataset/
+test_images/
+
+# trained models
+models/
+model/
+
+# python
+__pycache__/
+*.pyc
+
+# environments
+venv/
+.env
