@@ -1,24 +1,22 @@
 # Face Mask Detection
 
-A computer vision project that classifies an input image as **Mask** or **No Mask** using a convolutional neural network built with TensorFlow/Keras.
+A small computer vision project that classifies an image as **Mask** or **No Mask** with a CNN built using TensorFlow/Keras. I kept the training, single-image prediction, and Streamlit app in separate scripts.
 
-## Features
+![Application screenshot](Screenshot.png)
 
-- Train a CNN using images organized by class folders.
-- Apply image rescaling and data augmentation.
-- Predict the class and confidence for a test image.
-- Run an interactive Streamlit interface to upload an image.
+## What is included
 
-## Tech Stack
+- A CNN training script with image rescaling and training-only augmentation.
+- A validation split and early stopping.
+- A saved class-index mapping so prediction labels stay consistent with training.
+- A script for testing one image.
+- A Streamlit app for uploading an image.
 
-- Python
-- TensorFlow / Keras
-- OpenCV
-- Streamlit
-- NumPy
-- Pillow
+## Tools
 
-## Repository Structure
+Python, TensorFlow/Keras, NumPy, OpenCV, Pillow, and Streamlit.
+
+## Project structure
 
 ```text
 face-mask-detection/
@@ -26,16 +24,16 @@ face-mask-detection/
 │   ├── train.py
 │   ├── predict.py
 │   └── app.py
-├── dataset/          # Not included; provide your own data
-├── test_images/      # Optional local test images
-├── models/           # Generated model files (not committed)
+├── dataset/             # Add the image dataset locally
+├── test_images/         # Add test.jpg for the prediction script
+├── models/              # Generated model and class mapping
 ├── Screenshot.png
 └── requirements.txt
 ```
 
 ## Setup
 
-Use Python 3.10 in a virtual environment:
+Python 3.10 is recommended.
 
 ```bash
 git clone https://github.com/mahmoudalamwy514-arch/face-mask-detection.git
@@ -43,21 +41,21 @@ cd face-mask-detection
 python -m venv .venv
 ```
 
-Activate the environment, then install dependencies:
+Activate the environment and install the packages:
 
 ```bash
 # Windows
 .venv\Scripts\activate
 
-# macOS / Linux
+# Linux / macOS
 source .venv/bin/activate
 
 pip install -r requirements.txt
 ```
 
-## Dataset Layout
+## Dataset folders
 
-Place the dataset in `dataset/`, with one subfolder per class. For example:
+Add your dataset under `dataset/` with one folder for each class:
 
 ```text
 dataset/
@@ -65,17 +63,24 @@ dataset/
 └── without_mask/
 ```
 
-The folder names are used by Keras as class labels. The dataset is not included in this repository.
+The dataset is not included in this repository. Keep the same folder names when training and testing.
 
-## Train
+## Train the model
+
+Run from the repository root:
 
 ```bash
 python src/train.py
 ```
 
-The trained model is saved to `models/face_mask_detector.h5`.
+The script saves:
 
-## Predict
+- `models/face_mask_detector.keras`
+- `models/class_indices.json`
+
+The validation images are rescaled but do not receive the random training augmentations.
+
+## Predict one image
 
 Place an image at `test_images/test.jpg`, then run:
 
@@ -83,16 +88,14 @@ Place an image at `test_images/test.jpg`, then run:
 python src/predict.py
 ```
 
-## Run the Web App
+## Open the Streamlit app
 
 ```bash
 streamlit run src/app.py
 ```
 
-Upload a JPG or PNG image through the application.
+Upload a JPG or PNG image in the browser.
 
-## Notes
+## Limitations
 
-- Training and inference require a local dataset and a trained model; these files are intentionally excluded from Git.
-- Model quality depends on dataset size, class balance, image quality, and the train/validation split.
-- This is an educational computer vision project, not a safety-critical detection system.
+This is an educational image-classification project. The confidence score is the model's output, not a guarantee of correctness. Performance depends on the dataset, image quality, class balance, and how representative the validation images are. It should not be used for safety-critical decisions.
