@@ -1,25 +1,34 @@
-import numpy as np
+from pathlib import Path
+
 import cv2
+import numpy as np
 from tensorflow.keras.models import load_model
 
-MODEL_PATH = "C:/Users/ELOott/Desktop/face-mask-detection/models/face_mask_detector.h5"
-IMAGE_PATH = "C:/Users/ELOott/Desktop/face-mask-detection/test_images/test.jpg"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+MODEL_PATH = PROJECT_ROOT / "models" / "face_mask_detector.keras"
+IMAGE_PATH = PROJECT_ROOT / "test_images" / "test.jpg"
 
-# تحميل النموذج
+if not MODEL_PATH.is_file():
+    raise FileNotFoundError(
+        f"Model not found: {MODEL_PATH}. Train it first with: python src/train.py"
+    )
+
+if not IMAGE_PATH.is_file():
+    raise FileNotFoundError(f"Test image not found: {IMAGE_PATH}")
+
 model = load_model(MODEL_PATH)
-classes = ["Mask 😷", "No Mask ❌"]
+class_names = ["Mask", "No Mask"]
 
-# تحميل الصورة وتحويلها لـ RGB
-img = cv2.imread(IMAGE_PATH)
-img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-img = cv2.resize(img, (224,224))
-img = img / 255.0
-img = img.reshape(1,224,224,3)
+image = cv2.imread(str(IMAGE_PATH))
+if image is None:
+    raise ValueError(f"Could not read image: {IMAGE_PATH}")
 
-# التنبؤ
-prediction = model.predict(img)
-result = classes[np.argmax(prediction)]
-confidence = np.max(prediction) * 100
+image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+image = cv2.resize(image, (224, 224)).astype("float32") / 255.0
+image = np.expand_dims(image, axis=0)
 
-print("Prediction:", result)
-print(f"Confidence: {confidence:.2f}%")
+probabilities = model.predict(image, verbose=0)[0]
+predicted_index = int(np.argmax(probabilities))
+
+print(f"Prediction: {class_names[predicted_index]}")
+print(f"Confidence: {probabilities[predicted_index] * 100:.2f}%")
